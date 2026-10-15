@@ -23,6 +23,21 @@
 - ✅ Dependencies flow inwards only; `app-service` is the only module that sees everything.
 - ✅ Each module has its own `build.gradle`; Scaffold v5 detects modules automatically from it.
 
+## 10.2.1 Parameters of `cleanArchitecture` (`ca`)
+| Parameter | Values | Default |
+|---|---|---|
+| `--package` | base package | `co.com.bancolombia` |
+| `--type` | `imperative` \| `reactive` | `reactive` |
+| `--name` | project name | `cleanArchitecture` |
+| `--lombok` | `true` \| `false` | `true` |
+| `--metrics` | `true` \| `false` | `true` |
+| `--mutation` | `true` \| `false` (Pitest plugin in root `plugins`) | `true` |
+| `--java-version` | `17` \| `21` \| `25` | `25` |
+
+- ✅ Always pass `--package`, `--type` and `--java-version` explicitly; the defaults (Bancolombia package, reactive, Java 25) rarely match the target project.
+- ✅ Set `--java-version` to the LTS agreed for the project (see `01-architecture.md` 1.8).
+- ⚠️ Running `ca` on an existing project **overwrites** `settings.gradle`, `build.gradle` and `gradle.properties`. Ask for approval first (see `00-critical-validation.md`).
+
 ## 10.3 Gradle Tasks (use the task, not manual edits)
 | Task | Alias | Purpose |
 |---|---|---|
@@ -74,7 +89,7 @@
 
 ## 10.6 Typical Flow
 ```bash
-gradle ca --name=orders --type=reactive          # check `ca --help` for exact flags
+gradle ca --package=com.company.orders --name=orders --type=reactive --java-version=21
 ./gradlew gm --name=Order
 ./gradlew guc --name=CreateOrder
 ./gradlew gda --type=dynamodb
