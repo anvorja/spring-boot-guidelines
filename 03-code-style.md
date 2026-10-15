@@ -12,16 +12,17 @@
 - ✅ Use conventions: `UpperCamelCase` for classes, `camelCase` for methods/variables, `CONSTANTS_UPPER_SNAKE`.  
 - ✅ Keep lines ≤ 140 characters.  
 
-## 3.3 Function Naming
-- ✅ Name all functions, including closures and callbacks
-- ✅ Avoid anonymous functions
-- ✅ Facilitate debugging and profiling
-- ❌ NO use anonymous functions in production
+## 3.3 Method Naming
+- ✅ Use verbs that express intent (`createOrder`, `findByCustomerId`); booleans as `isX`/`hasX`.
+- ✅ Keep methods short, single-purpose, ≤ 20 lines when possible (Clean Code).
+- ✅ Extract complex lambdas into named methods to ease debugging and profiling.
+- ❌ NO boolean flag parameters; NO more than 3 parameters (use a value object).
 
 ## 3.4 Naming Conventions
-- ✅ lowerCamelCase for variables, constants, functions
-- ✅ UpperCamelCase for classes
-- ✅ UPPER_SNAKE_CASE for global/static variables
+- ✅ lowerCamelCase for variables and methods
+- ✅ UpperCamelCase for classes, interfaces and records
+- ✅ UPPER_SNAKE_CASE for `static final` constants
+- ✅ Packages all lowercase, no underscores
 - ✅ Descriptive but concise names
 - ❌ NO mix naming conventions
 
@@ -37,14 +38,14 @@
 - ✅ Validate nulls at boundaries (controllers/adapters).  
 
 ## 3.7 Lombok (if used)
-- ✅ Use with moderation; prefer explicit constructors in critical entities.  
+- ✅ Use with moderation; prefer `record` for immutable data (Java 16+) and explicit constructors in critical entities.
+- ❌ NO `@Data` on domain entities; prefer `@Getter` + `@Builder` (`toBuilder`) as the scaffold does.  
 - ✅ Document usage and justify by performance/productivity.  
 
-## 3.8 Module Imports
-- ✅ Place all imports/requires at file beginning
+## 3.8 Imports
+- ✅ Place all imports at file beginning; no wildcard imports
 - ✅ Order imports by: Java, javax, org, com (configurable in IDE).  
-- ❌ NO require inside functions without specific reason
-- ❌ NO unnecessary conditional imports
+- ❌ NO unused imports
 
 ## 3.9 Module Entry Points
 - ✅ Use a `Main` class with a clear `public static void main(String[] args)` as the entry point.  
@@ -54,12 +55,10 @@
 - ❌ NO allow direct access to internal files
 - ❌ NO expose internal module structure
 
-## 3.10 Strict Equality
-- ✅ Use `.equals()` and `.equalsIgnoreCase()` for object/string equality. 
-- ✅ Avoid implicit type coercion
-- ✅ Maintain consistency in comparisons
-- ❌ NO use `==` or `!=` without specific reason
-- ❌ NO depend on automatic type coercion
+## 3.10 Equality
+- ✅ Use `.equals()` / `Objects.equals()` for objects and strings; `==` only for primitives and enums.
+- ✅ Implement `equals`/`hashCode` together (or use `record`).
+- ❌ NO comparing strings or boxed types with `==`
 
 ## 3.11 Asynchronous Programming
 - ✅ Prefer `CompletableFuture` or reactive types (`Mono`, `Flux`) over manual threads.  
@@ -75,10 +74,23 @@
 - ❌ DO NOT overuse lambdas for complex logic (prefer named methods).
 - ❌ DO NOT misuse lambdas where clarity is reduced. 
 
-## 3.13 Avoid Side Effects Outside Functions
-- ✅ Keep side effects inside functions
-- ✅ Avoid initialization code at module level
+## 3.13 Avoid Side Effects in Static Initializers
+- ✅ Keep side effects inside methods; inject dependencies via constructor.
 - ✅ Make code more testable and predictable
 - ✅ Use factory patterns when necessary
-- ❌ NO execute complex logic when importing module
-- ❌ NO make network/DB calls at module level
+- ❌ NO complex logic in `static {}` blocks or field initializers
+- ❌ NO network/DB calls at class-loading time
+
+## 3.14 Clean Code Principles
+- ✅ Intention-revealing names; comments explain *why*, not *what*.
+- ✅ Single Responsibility per class/method; DRY, KISS, YAGNI.
+- ✅ Prefer constructor injection; classes are `final` and fields `private final` unless there is a reason.
+- ✅ Prefer `Optional`, `record`, `sealed` types and streams for expressive, immutable code.
+- ✅ Replace magic numbers/strings with constants or enums.
+- ❌ NO deep nesting (> 3 levels); use guard clauses and early returns.
+- ❌ NO commented-out code or TODOs without a ticket.
+
+## 3.15 Functional and Aspect-Oriented Style
+- ✅ Use functional constructs (`Function`, `Predicate`, `Stream`, `Optional`) for pure transformations.
+- ✅ Use AOP (`@Aspect`) only for cross-cutting concerns (logging, metrics, auditing); keep aspects small and tested.
+- ❌ NO business logic inside aspects; NO side effects inside `map`/`filter`.

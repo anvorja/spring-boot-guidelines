@@ -6,10 +6,10 @@
 - ✅ Use different base images for build and runtime
 - ❌ NO include build tools in final image
 
-## 8.2 Bootstrap with Node Command
+## 8.2 Bootstrap Command
 - ✅ Use CMD ["java", "-jar", "app.jar"] directly.
 - ✅ Pass JVM flags via JAVA_OPTS.
-- ✅ Better system signal handling
+- ✅ Use exec form so the JVM receives SIGTERM (graceful shutdown)
 - ❌ DO NOT wrap in shell scripts unnecessarily.
 
 ## 8.3 Let Docker Handle Replication
@@ -39,7 +39,7 @@
 ## 8.7 Set Memory Limits
 - ✅ Configure --memory in Docker
 - ✅ Use JAVA_OPTS with -Xmx/-Xms aligned to container memory.
-- ✅ Coordinate limits between Docker and V8
+- ✅ Prefer `-XX:MaxRAMPercentage` (container-aware JVM) over fixed -Xmx
 - ❌ NO leave limits unconfigured
 
 ## 8.8 Efficient Caching
@@ -56,7 +56,8 @@
 
 ## 8.10 Smaller Base Images
 - ✅ Use Alpine Linux when appropriate
-- ✅ Consider distroless images
+- ✅ Prefer distroless (`gcr.io/distroless/java21-debian12`) or `eclipse-temurin:21-jre-alpine` runtime images
+- ✅ Use layered jars (`spring-boot` layertools) or Jib / buildpacks for better caching
 - ✅ Balance size vs functionality
 - ❌ NO use unnecessarily large images
 
@@ -76,7 +77,7 @@
 - ✅ Clean Maven/Gradle cache in final stage if copied.
 - ✅ Remove unnecessary cache in multi-stage builds
 - ✅ Minimize final image size
-- ❌ NO leave npm cache in final image
+- ❌ NO leaving Gradle/Maven caches in final image
 
 ## 8.14 Generic Docker Practices
 - ✅ Use non-root user
@@ -91,3 +92,27 @@
 - ✅ Follow Docker best practices
 - ✅ Integrate linting in CI/CD
 - ❌ NO ignore linting warnings
+
+## 8.16 Kubernetes
+- ✅ Define `resources.requests/limits`, liveness/readiness/startup probes, and `terminationGracePeriodSeconds` > app shutdown timeout.
+- ✅ Run with `securityContext`: `runAsNonRoot`, `readOnlyRootFilesystem`, drop all capabilities.
+- ✅ Configuration via `ConfigMap`, secrets via `Secret`/External Secrets (AWS Secrets Manager, Azure Key Vault); never bake into images.
+- ✅ Enable `server.shutdown=graceful` in Spring Boot.
+- ✅ Use `HorizontalPodAutoscaler`, `PodDisruptionBudget` and rolling updates.
+- ❌ NO `latest` tags, privileged containers or hostPath volumes.
+
+## 8.17 Reference Multi-stage Dockerfile
+```dockerfile
+FROM gradle:9.2-jdk21 AS build
+WORKDIR /workspace
+COPY build.gradle settings.gradle ./
+COPY . .
+RUN ./gradlew --no-daemon clean bootJar -x test
+
+FROM gcr.io/distroless/java21-debian12:nonroot
+WORKDIR /app
+COPY --from=build /workspace/applications/app-service/build/libs/*.jar app.jar
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75"
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "app.jar"]
+```

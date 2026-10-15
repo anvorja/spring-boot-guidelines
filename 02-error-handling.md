@@ -8,13 +8,13 @@
 - ✅ Define `AppException extends RuntimeException` with fields: `code`, `httpStatus`, `isOperational`.  
 - ✅ Do not throw generic `Exception`.  
 - ✅ Add useful properties (name, httpCode, isOperational)
-- ✅ Use ESLint rule `no-throw-literal`
+- ✅ Make exceptions immutable and carry a stable error `code` (never rely on message text)
 - ✅ Maintain stack trace information
-- ❌ NO throw strings or custom types
+- ❌ NO catching `Exception`/`Throwable` to swallow it; NO empty catch blocks
 - ❌ NO create multiple error classes for each case
 
 ## 2.3 Distinguish Operational vs Catastrophic Errors
-- ✅ Mark errors as operational with `isOperational: true`
+- ✅ Mark errors as operational with `isOperational = true`
 - ✅ Operational errors: handle and continue
 - ✅ Catastrophic errors: restart application gracefully
 - ✅ Use centralized factory to create errors
@@ -70,10 +70,19 @@
 - ✅ Implement fail-fast pattern
 - ✅ Validate at entry-points
 - ❌ NO allow invalid data in system
+- ✅ Use Bean Validation (`jakarta.validation`) at entry points.
 - ❌ NO validate manually without libraries
 
-## 2.13 Event Emitter Error Handling
+## 2.11 Async and Messaging Error Handling
 - ✅ Use exceptionally / handle in CompletableFuture.
 - ✅ In Reactor (Mono/Flux), use onErrorResume, onErrorMap.
 - ✅ Configure global error handlers for WebFlux.
+- ✅ For consumers (Kafka/SQS/RabbitMQ): configure retries with backoff and a Dead Letter Queue/Topic.
+- ✅ Make consumers idempotent.
 - ❌ NO ignore stream errors
+
+## 2.12 Domain Errors in Clean Architecture
+- ✅ Define domain/business exceptions in `domain/model` with no HTTP concepts.
+- ✅ Map them to HTTP status/codes only in the entry point (`@RestControllerAdvice`, or `WebExceptionHandler` in WebFlux).
+- ✅ Adapters translate technical exceptions (SQL, AWS SDK, HTTP client) into domain or technical exceptions; never leak vendor exceptions to use cases.
+- ❌ NO `httpStatus` field on domain exceptions.

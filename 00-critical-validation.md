@@ -7,6 +7,11 @@
 - ❌ DO NOT add dependencies without authorization.  **(no agregar dependencias sin autorizacion)**
 - ❌ DO NOT use SNAPSHOT dependencies in production without approval.  **(No usar versiones snapshot o versiones temporales en produccion)**
 
+## 0.1.1 Scaffold and Structure Control
+- ✅ If the project uses the Bancolombia Scaffold (`co.com.bancolombia.cleanArchitecture`), create modules with its tasks (`gm`, `guc`, `gda`, `gep`, `gh`) and ask before adding new driven adapters or entry points.
+- ✅ Run `./gradlew validateStructure` after structural changes.
+- ❌ NO manual edits that break the Dependency Rule (domain depending on infrastructure).
+
 ## 0.2 Context Verification Requirements
 - ✅ Ask clarifying questions when context is missing
 - ✅ Verify project type (MVP, POC, production)

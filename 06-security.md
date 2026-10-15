@@ -2,7 +2,7 @@
 
 ## 6.1 Static Code Analysis for Security
 - ✅ Use tools like SpotBugs (with FindSecBugs plugin), PMD, SonarQube security rules.
-- ✅ Configure security rules in ESLint
+- ✅ Run FindSecBugs and OWASP Dependency-Check in CI
 - ✅ Detect insecure patterns automatically
 - ❌ NO ignore security warnings
 
@@ -58,11 +58,13 @@
 - ✅ Reject invalid payloads immediately
 - ❌ NO process JSON without validation
 
-## 6.11 JWT Blocklisting
-- ✅ Implement blacklist for revoked tokens
-- ✅ Use Redis or similar for fast storage
-- ✅ Verify blacklist on each request
-- ❌ NO depend only on token expiration
+## 6.11 JWT Security
+- ✅ Use Spring Security OAuth2 Resource Server (`spring-boot-starter-oauth2-resource-server`) to validate JWTs; avoid hand-rolled parsing.
+- ✅ Validate signature (prefer asymmetric RS256/ES256 with JWKS), `iss`, `aud`, `exp`, `nbf`.
+- ✅ Short-lived access tokens + refresh token rotation; keep signing keys in a secret manager/KMS.
+- ✅ Authorize with roles/scopes (`@PreAuthorize`, `hasAuthority`) at entry points; stateless sessions (`STATELESS`).
+- ✅ Implement blocklist for revoked tokens (by `jti`) in Redis/similar when immediate revocation is required.
+- ❌ NO `alg: none` or HS256 with weak/shared secrets; NO sensitive data in the payload; NO tokens in URLs or logs.
 
 ## 6.12 Brute Force Prevention
 - ✅ Implement rate limiting on login
@@ -93,10 +95,10 @@
 - ✅ Avoid patterns susceptible to ReDoS
 - ❌ NO use unvalidated regex from user input
 
-## 6.17 Safe Module Loading
+## 6.17 Safe Class Loading
 - ✅ Use explicit classpaths and classloaders.
 - ✅ Validate dynamic paths against whitelist
-- ✅ Avoid require() with user input
+- ✅ Avoid `Class.forName`/reflection with user input
 - ❌ NO allow arbitrary module loading
 
 ## 6.18 Sandbox Unsafe Code
@@ -105,8 +107,8 @@
 - ✅ Limit available resources in sandbox
 - ❌ NO execute untrusted code directly
 
-## 6.19 Child Process Safety
-- ✅ Validate child_process arguments
+## 6.19 External Process Safety
+- ✅ Validate arguments passed to external processes
 - ✅ Avoid shell injection
 - ✅ Prefer ProcessBuilder over Runtime.exec.
 - ❌ NO pass user input directly to shell
@@ -122,10 +124,8 @@
 - ✅ Use limited access tokens
 - ❌ NO use only password for critical accounts
 
-## 6.22 Session Middleware Settings
-- ✅ Configure secure: true for HTTPS
-- ✅ Use httpOnly: true for cookies
-- ✅ Configure sameSite appropriately
+## 6.22 Cookie and Session Settings
+- ✅ Configure `Secure`, `HttpOnly` and `SameSite` on cookies (`server.servlet.session.cookie.*`)
 - ❌ NO use insecure default settings
 
 ## 6.23 Avoid DOS Attacks
@@ -157,3 +157,13 @@
 - ✅ Make explicit what modules are part of JDK vs external libs.
 - ✅ Prevent shadowing of native modules
 - ❌ NO use ambiguous imports for native modules
+
+## 6.28 OWASP Top 10 Checklist
+- ✅ Broken access control: deny by default; verify ownership of every resource (prevent IDOR).
+- ✅ Cryptographic failures: TLS everywhere, encrypt sensitive data at rest (KMS), no custom crypto.
+- ✅ Injection: parameterized queries/DynamoDB expression attribute values; validate input.
+- ✅ Insecure design / misconfiguration: hardened defaults, Actuator endpoints restricted, no default credentials.
+- ✅ Vulnerable components: automated scanning (see 6.7) and Trivy for images.
+- ✅ Logging & monitoring failures: audit authentication events; never log tokens, passwords or PII.
+- ✅ SSRF: validate/allow-list outbound URLs used by `restconsumer` adapters.
+- ✅ Least-privilege IAM roles for AWS/Azure workloads; no long-lived access keys in code.

@@ -18,7 +18,7 @@
 - ✅ Use nginx/Apache for gzip, SSL, static files
 - ✅ Implement rate limiting in proxy
 - ✅ Handle load balancing externally
-- ❌ NO implement these functions in Node.js
+- ❌ NO implementing these functions in the application
 
 ## 5.4 Lock Dependencies
 - ✅ Use Maven/Gradle lock files (mvn dependency:go-offline, Gradle dependency-lock).
@@ -27,13 +27,13 @@
 - ❌ NO allow uncontrolled automatic updates
 
 ## 5.5 Guard Process Uptime
-- ✅ Run apps under systemd, Kubernetes, or Docker for supervision.
+- ✅ Run apps under Kubernetes (preferred) or Docker for supervision, with liveness/readiness/startup probes mapped to `/actuator/health/liveness` and `/readiness`.
 - ✅ Configure health checks
 - ✅ Implement graceful shutdown
 - ❌ NO depend on single process without supervision
 
 ## 5.6 Utilize All CPU Cores
-- ✅ Run multiple JVM instances behind a load balancer.
+- ✅ Scale with multiple replicas (Kubernetes `Deployment` + HPA) behind a load balancer; JVM already uses all cores.
 - ✅ Leverage all available cores
 - ✅ Implement load balancing between processes
 - ❌ NO use only one process on multi-core server
@@ -66,7 +66,7 @@
 - ✅ Serve static files from CDN or reverse proxy
 - ✅ Use Spring Boot only for APIs and business logic.
 - ✅ Optimize asset delivery
-- ❌ NO use Node.js as static file server
+- ❌ NO using the JVM as static file server
 
 ## 5.12 Strive for Stateless
 - ✅ Store state in DB or external cache
@@ -115,3 +115,7 @@
 - ✅ Ensure build reproducibility with lock files.
 - ✅ Cache dependencies in CI/CD.
 - ❌ DO NOT rely on dynamic + version ranges.
+
+## 5.20 Observability
+- ✅ Expose metrics with Micrometer (`/actuator/prometheus`) and traces with OpenTelemetry; on AWS also CloudWatch / X-Ray, on Azure Application Insights.
+- ✅ Define SLIs/SLOs (latency p95, error rate) and alert on them.
