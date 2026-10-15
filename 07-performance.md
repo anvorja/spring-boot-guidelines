@@ -31,6 +31,6 @@
 - ✅ Cache read-mostly data (Caffeine local, Redis distributed) with explicit TTL and invalidation.
 
 ## 7.5 Measure Before Optimizing
-- ✅ Profile (JFR, async-profiler) and load-test (Gatling / k6; scaffold `generatePerformanceTest`) before tuning.
+- ✅ Profile (JFR, async-profiler) and load-test (JMeter via scaffold `generatePerformanceTest --type=jmeter`, Gatling or k6) before tuning.
 - ✅ Track latency percentiles (p95/p99), throughput and error rate, not averages.
 - ❌ NO premature optimization without a measured bottleneck.

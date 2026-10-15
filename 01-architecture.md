@@ -54,7 +54,7 @@
 - ✅ Document version and use toolchains in CI.
 
 ## 1.9 Architecture Verification
-- ✅ Validate module references automatically (`./gradlew validateStructure` when using the scaffold; ArchUnit otherwise).
+- ✅ Validate module references automatically (`./gradlew validateStructure` plus the generated `ArchitectureTest` when using the scaffold; ArchUnit otherwise).
 - ✅ Run the architecture check in CI so a boundary violation breaks the build.
 - ❌ NO merging code that introduces a forbidden dependency "temporarily".
 

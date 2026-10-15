@@ -124,11 +124,11 @@
 - ✅ Test pyramid: many domain/use case unit tests, fewer adapter integration tests (Testcontainers), few end-to-end.
 - ✅ Each driven adapter has an integration test against the real technology (PostgreSQL, DynamoDB Local/LocalStack).
 - ✅ Each entry point has a slice test (`@WebFluxTest`/`@WebMvcTest`) verifying status codes, validation and error mapping.
-- ✅ Architecture tests (ArchUnit or `validateStructure`) guard layer boundaries.
+- ✅ Architecture tests (`ArchitectureTest` in `app-service`, ArchUnit rules, and `validateStructure`) guard layer boundaries.
 - ✅ Use `jacocoMergedReport` when using the scaffold to check the 80% threshold across modules.
 
 ## 4.16 BDD
-- ✅ Use Cucumber (`.feature` files in Gherkin) for acceptance scenarios of key business flows (scaffold: `generateAcceptanceTest`).
+- ✅ Use Cucumber (`.feature` files in Gherkin) for acceptance scenarios of key business flows; the scaffold's `generateAcceptanceTest` generates a **Karate** subproject (Gherkin-style BDD) in `./deployment/`.
 - ✅ Scenarios describe behavior in business language: Given / When / Then.
 - ❌ NO UI-detail or implementation-detail steps in scenarios.
 

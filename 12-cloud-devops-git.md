@@ -9,7 +9,7 @@
 
 ## 12.2 CI/CD
 - ✅ Pipeline stages: build → unit tests + JaCoCo → static analysis (Sonar, SpotBugs) → dependency scan → build image → image scan (Trivy) → push → deploy.
-- ✅ GitHub Actions or Azure DevOps (scaffold `generatePipeline` creates a base in `./deployment/`).
+- ✅ GitHub Actions or Azure DevOps (scaffold `generatePipeline --type=github|azure|circleci|jenkins [--mono-repo]` creates a base in `./deployment/`).
 - ✅ Cache Gradle/Maven dependencies; pin action/image versions; use OIDC federation to AWS/Azure instead of stored keys.
 - ✅ Deploy with rolling/blue-green/canary and automatic rollback.
 - ❌ NO manual production deploys; NO skipping failed quality gates.
