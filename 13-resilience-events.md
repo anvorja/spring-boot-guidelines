@@ -19,6 +19,12 @@
 - ❌ NO sharing domain classes between services via events; publish dedicated event DTOs.
 - ❌ NO blocking calls inside reactive consumers.
 
-## 13.3 Reactive Messaging (Reactive Commons)
-- ✅ Reactive projects can use Reactive Commons (RabbitMQ) via the scaffold `asynceventbus` adapter.
-- ✅ Propagate correlation IDs through event headers for tracing.
+## 13.3 Reactive Commons (`org.reactivecommons`)
+> Docs: https://bancolombia.github.io/reactive-commons-java/ — async messaging on Project Reactor + Spring Boot; the scaffold `asynceventbus` adapter and `asynceventhandler` entry point use it.
+- ✅ Requirements (current docs): Java 17+ (25 recommended) and Spring Boot 4.
+- ✅ Dependency per broker: `org.reactivecommons:async-commons-rabbit-starter` (RabbitMQ) or `org.reactivecommons:async-kafka-starter` (Kafka); the old `-eda` variant is merged into the rabbit starter since 5.x. Pin versions explicitly and ask for approval (see `00-critical-validation.md`).
+- ✅ `spring.application.name` is mandatory: it names RabbitMQ queues / the Kafka `group-id`; keep it stable across deployments.
+- ✅ Configure `spring.rabbitmq.*` or `spring.kafka.bootstrap-servers` from environment variables; to load credentials from a secret, define a `@Primary` `RabbitProperties`/`KafkaProperties` bean.
+- ✅ Supported interactions: send **domain events**, send **commands**, make **async queries**, and register handlers for each (Handler Registry), with optional CloudEvents payloads.
+- ✅ Propagate correlation IDs through message headers for tracing.
+- ⚠️ Details of the handler/gateway APIs were not reviewed (child pages: Sending a Domain Event/Command, Async Query, Handler Registry, Wildcards, CloudEvent). Read them before generating code.

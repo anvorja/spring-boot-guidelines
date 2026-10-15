@@ -167,3 +167,13 @@
 - ✅ Logging & monitoring failures: audit authentication events; never log tokens, passwords or PII.
 - ✅ SSRF: validate/allow-list outbound URLs used by `restconsumer` adapters.
 - ✅ Least-privilege IAM roles for AWS/Azure workloads; no long-lived access keys in code.
+
+## 6.29 Secrets Manager Library (Bancolombia)
+> Repo: https://github.com/bancolombia/secrets-manager — used by the scaffold `gda --type=secrets`.
+- ✅ Depend on the common `GenericManager` interface; choose the backend by artifact: `aws-secrets-manager-sync|async`, `aws-parameter-store-manager-sync|async`, `vault-sync|async`, `file-secrets-manager` (mounted K8s/Docker secrets), `env-secrets-manager`. Use `*-async` (returns `Mono`) in reactive projects.
+- ✅ Group `com.github.bancolombia`; check the compatibility table (e.g. 4.5.0 ↔ Spring Boot 4 / Java 17+) before choosing a version.
+- ✅ Enable in-memory caching (`cacheSeconds`, `cacheSize`; both default to 0 = off) for AWS backends to cut latency and cost.
+- ✅ Vault auth: AppRole (`roleId`/`secretId`) or Kubernetes auth (`vaultRoleForK8sAuth`) instead of static tokens.
+- ✅ Point `endpoint` to LocalStack in local/integration tests.
+- ⚠️ Secrets JSON is mapped with **Gson**, not Jackson: add Gson explicitly and use `@SerializedName`; `@JsonProperty` is ignored.
+- ❌ NO secrets in `application.yaml`, images or logs; NO catching `SecretException` just to continue with defaults.

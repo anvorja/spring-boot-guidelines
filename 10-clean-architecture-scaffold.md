@@ -85,7 +85,8 @@ gradle ca --package=com.company.orders --type=imperative --name=orders --lombok=
 
 - ✅ Values are case-sensitive (`LOCAL`/`HYBRID` upper-case; `template`/`kafka` lower-case); multiple values separated by comma.
 - ✅ Prefer `r2dbc`/`dynamodb` (async SDK clients) in reactive projects; don't mix blocking JPA into WebFlux.
-- ✅ Use `--secret true` (jpa, mongodb, redis) so credentials come from the secrets manager instead of `application.yaml`.
+- ✅ Use `--secret true` (jpa, mongodb, redis) so credentials come from the secrets manager instead of `application.yaml` (library details in `06-security.md` 6.29).
+- ✅ `asynceventbus`/`asynceventhandler` rely on Reactive Commons (see `13-resilience-events.md` 13.3).
 
 ## 10.6 Entry Point Types (`gep --type=...`)
 | Type | Purpose | Extra parameters (default) |
