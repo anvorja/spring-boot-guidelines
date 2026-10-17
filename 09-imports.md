@@ -39,3 +39,10 @@ In module build.gradle:
 - ✅ Local module imports last.
 - ✅ Separate groups with blank lines.
 - ❌ NO mix import types randomly
+
+## 9.6 Clean Architecture Import Rules
+- ✅ `domain/*` may import only the JDK and other domain modules (plus minimal annotation-free libs).
+- ✅ `infrastructure/*` may import `domain/*`; never the reverse, and never another adapter directly.
+- ✅ `app-service` may import every module (composition root).
+- ✅ Verify with `./gradlew validateStructure` or ArchUnit.
+- ❌ NO importing `org.springframework.web.*`, `jakarta.persistence.*` or `software.amazon.*` from `domain/*`.

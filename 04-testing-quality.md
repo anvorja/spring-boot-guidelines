@@ -1,17 +1,20 @@
 # Testing and Quality Guidelines
 
-## 4.1 API Component Testing
+## 4.0 API Component Testing
 - ✅ Implement component/integration tests
 - ✅ Test APIs from consumer perspective
 - ✅ Cover main business flows
-- ✅ Use tools like supertest
+- ✅ Use `@SpringBootTest` + `WebTestClient`/`MockMvc`/REST Assured
 - ❌ NO depend only on unit tests
 - ❌ NO test only internal implementation
 
-## 4.1 Testing frameworks
+## 4.1 Testing Frameworks
 - ✅ Use JUnit 5 for unit and integration tests.  
 - ✅ Use Mockito for mocks/stubs.  
-- ✅ Use Testcontainers for external dependencies (DB, Kafka, RabbitMQ).  
+- ✅ Use Testcontainers for external dependencies (PostgreSQL, Kafka, RabbitMQ) and LocalStack for AWS (DynamoDB, SQS, S3).
+- ✅ Use `StepVerifier` (reactor-test) for `Mono`/`Flux`.
+- ✅ Use AssertJ for fluent assertions.
+- ✅ Domain/use case tests are pure unit tests with mocked gateways — no Spring context.  
 
 ## 4.2 Test Name Structure
 - ✅ Method names format: `when[Condition]_should[ExpectedBehavior]`.
@@ -45,7 +48,7 @@
 - ✅ Keep tests independent
 - ❌ NO share data between tests
 - ❌ NO depend on test execution order
-- ❌ NO use .only to avoid running other tests
+- ❌ NO `@Disabled` tests without a ticket
 
 ## 4.6 Tag Tests
 - ✅ Use `@Tag("unit")`, `@Tag("integration")`, `@Tag("e2e")`.  
@@ -56,10 +59,11 @@
 - ❌ NO mix test types without categorization
 
 ## 4.7 Test Coverage
-- ✅ Minimum 80% coverage with JaCoCo.  
-- ✅ Identify incorrect testing patterns
-- ✅ Aim for high coverage but not obsessive 100%
-- ✅ Aim for 100% on business logic and error paths. 
+- ✅ **Single definition of the thresholds** (other files refer here): **90% line and 90% branch coverage in `domain/model` and `domain/usecase`**, 80% minimum on the rest of the code, measured with JaCoCo.
+- ✅ Enforce the domain threshold in the build, not by convention: `jacocoTestCoverageVerification` with `LINE` and `BRANCH` `COVEREDRATIO` minimum `0.90` on the domain modules, bound to `check`.
+- ✅ Use realistic thresholds from the start; raise them, never lower them to make a build pass.
+- ✅ Aim for 100% on business rules and error paths; cover both branches of every `if`/`switch` and every error code.
+- ✅ Mutation testing (Pitest) is optional and runs only the unit tests (exclude `*Integration*`); document every exclusion.
 - ❌ NO use coverage as only quality metric
 - ❌ NO ignore quality for coverage
 
@@ -97,7 +101,7 @@
 ## 4.12 Port Configuration
 - ✅ Fixed port in production for configuration
 - ✅ Random port in tests to avoid conflicts
-- ✅ Use `port: 0` for automatic assignment in tests
+- ✅ Use `server.port=0` / `RANDOM_PORT` for automatic assignment in tests
 - ✅ Allow parallel test execution
 - ❌ NO hardcode ports in tests
 - ❌ NO create port conflicts
@@ -116,3 +120,20 @@
 - ✅ Verify side effects
 - ❌ NO test only happy path
 - ❌ NO ignore indirect outcomes
+
+## 4.15 Testing in Clean Architecture
+- ✅ Test pyramid: many domain/use case unit tests, fewer adapter integration tests (Testcontainers), few end-to-end.
+- ✅ Each driven adapter has an integration test against the real technology (PostgreSQL, DynamoDB Local/LocalStack).
+- ✅ Each entry point has a slice test (`@WebFluxTest`/`@WebMvcTest`) verifying status codes, validation and error mapping.
+- ✅ Architecture tests (`ArchitectureTest` in `app-service`, ArchUnit rules, and `validateStructure`) guard layer boundaries.
+- ✅ Use `jacocoMergedReport` when using the scaffold to review coverage across modules; the 90% domain rule is enforced by `check` (4.7).
+- ✅ Reactive code: see `14-reactive-webflux.md` 14.11 (`StepVerifier`, virtual time, BlockHound, `@MockitoBean`).
+
+## 4.16 BDD
+- ✅ Use Cucumber (`.feature` files in Gherkin) for acceptance scenarios of key business flows; the scaffold's `generateAcceptanceTest` generates a **Karate** subproject (Gherkin-style BDD) in `./deployment/`.
+- ✅ Scenarios describe behavior in business language: Given / When / Then.
+- ❌ NO UI-detail or implementation-detail steps in scenarios.
+
+## 4.17 Contract and Security Tests
+- ✅ Verify authentication/authorization (401/403) with Spring Security Test (`@WithMockUser`, JWT mocks).
+- ✅ Use contract tests (Spring Cloud Contract / Pact) when services consume each other.

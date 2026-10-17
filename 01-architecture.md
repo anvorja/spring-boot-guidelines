@@ -1,42 +1,65 @@
 # Architecture Guidelines
 
-## 1.1 Structure by Business Components
-- ✅ Organize by domain (packages): `com.company.orders`, `com.company.users`, `com.company.payments`.  
-- ✅ Use Maven/Gradle modules for bounded contexts when applicable. 
-- ✅ Maintain autonomous components with own API, logic, and data access
-- ❌ NO group files by technical role (`controllers/`, `services/`, `models/`)
-- ❌ NO create direct dependencies between components
+> Perfil objetivo: Clean Architecture / Hexagonal con separación clara entre **dominio, aplicación e infraestructura**.
+> La implementación de referencia es el **Scaffold Clean Architecture de Bancolombia** (ver `10-clean-architecture-scaffold.md`).
 
-## 1.2 Layer Components with 3-Tiers
-- ✅ Use 3 layers: `domain/` (entities + domain services), `application/` (use cases), `infrastructure/` (adapters)
-- ✅ Domain: pure business logic entities and domain services
-- ✅ Application: use cases that orchestrate operations without business logic
-- ✅ Infrastructure: input adapters (controllers) and output adapters (repositories)
-- ✅ Application orchestrates domain and infrastructure layers
-- ❌ NO put business logic in application layer
-- ❌ NO pass web objects (request/response) to domain layer
-- ❌ NO mix business logic with technical details
+## 1.1 Clean / Hexagonal Architecture (Ports & Adapters)
+- ✅ Apply the **Dependency Rule**: source code dependencies point only inwards (infrastructure → application → domain).
+- ✅ Domain defines **ports** (interfaces / gateways); infrastructure provides **adapters** that implement them.
+- ✅ Driving side (entry points: REST, Kafka consumers, SQS listeners) calls use cases; driven side (DB, HTTP clients, queues) is reached only through ports.
+- ✅ Keep frameworks (Spring, JPA, AWS SDK) at the outer layer; the domain must compile without them.
+- ❌ NO annotations or types from Spring Web, JPA, Jackson or AWS SDK in the domain model.
+- ❌ NO dependencies from domain/use cases to infrastructure modules.
 
-## 1.3 Wrap Common Utilities as Packages
-- ✅ Place reusable modules in `libraries/` folder
-- ✅ Each module must have its own `build.gradle`
-- ✅ Publish as internal artifacts
-- ❌ NO allow clients to access internal module functionality
+## 1.2 Layers and Responsibilities
+- ✅ `domain/model`: entities, value objects, domain services and **gateway interfaces** (ports).
+- ✅ `domain/usecase`: application use cases that orchestrate the model and gateways. One use case = one business intention.
+- ✅ `infrastructure/entry-points`: controllers, consumers, listeners. They map request DTOs to domain objects and call use cases.
+- ✅ `infrastructure/driven-adapters`: repositories, REST/SOAP clients, messaging, cache, secrets. They implement domain gateways.
+- ✅ `applications/app-service`: composition root — Spring configuration, bean wiring of use cases, `main`.
+- ❌ NO business rules in controllers or adapters.
+- ❌ NO passing web objects (request/response, `ServerWebExchange`) or persistence entities into the domain.
+- ❌ NO mixing business logic with technical details.
 
-## 1.4 Environment-Aware, Secure Configuration
-- ✅ Allow reading from files AND environment variables
-- ✅ Keep secrets outside committed code
-- ✅ Use hierarchical configuration for easier findability
-- ✅ Implement type support and validation
-- ✅ Specify defaults for each key
-- ❌ NO hardcode configuration in code
+## 1.3 Mapping Between Layers
+- ✅ Each adapter owns its own DTO/entity (`*Data`, `*Entity`, `*Request`, `*Response`) and maps to/from domain objects.
+- ✅ Use explicit mappers (MapStruct or hand-written); mappers live in the adapter, never in the domain.
+- ❌ NO exposing domain objects directly as public API contracts when the contract must evolve independently.
 
-## 1.5 Framework Selection Considerations
-- ✅ Spring Boot (for maturity and ecosystem).
-- ✅ Quarkus for applications with startup/ram constraints.  
-- ✅ AWS SAM/Serverless Framework: for serverless architectures and cloud-native applications
-- ❌ NO choose based on partial information
+## 1.4 Package Organization
+- ✅ Inside each layer, organize by business capability (`com.company.orders`, `com.company.payments`) when the module grows.
+- ✅ The layer split (domain / usecase / infrastructure) takes precedence over grouping by technical role at project root.
+- ✅ Use Gradle/Maven modules to **enforce** boundaries at compile time (not only by convention).
+- ❌ NO direct dependencies between independent business components; communicate through ports or events.
 
-## 1.6 Java versions
-- ✅ Prefer JDK LTS (17 or 21 depending on context).  
-- ✅ Document version and use toolchains in CI. 
+## 1.5 Shared Utilities
+- ✅ Place reusable modules in `helpers/` (or `libraries/`) with their own `build.gradle`.
+- ✅ Publish as internal artifacts when reused by several services.
+- ❌ NO allowing clients to access internal module functionality.
+
+## 1.6 Environment-Aware, Secure Configuration
+- ✅ Allow reading from files AND environment variables (`application.yaml` + `${ENV_VAR}`).
+- ✅ Keep secrets outside committed code (AWS Secrets Manager / Azure Key Vault / Vault).
+- ✅ Use typed configuration (`@ConfigurationProperties`) with validation and defaults for each key.
+- ❌ NO hardcoded configuration in code.
+
+## 1.7 Framework Selection
+- ✅ Spring Boot (imperative with Spring MVC, or reactive with **Spring WebFlux**) as default.
+- ✅ Choose imperative vs reactive deliberately: reactive only if the whole call chain is non-blocking (R2DBC, WebClient, DynamoDB async client).
+- ✅ Quarkus for strict startup/RAM constraints; AWS SAM / Serverless for serverless workloads.
+- ❌ NO choosing a framework based on partial information.
+
+## 1.8 Java Versions
+- ✅ Prefer JDK LTS (17 or 21 depending on context).
+- ✅ Document version and use toolchains in CI.
+
+## 1.9 Architecture Verification
+- ✅ Validate module references automatically (`./gradlew validateStructure` plus the generated `ArchitectureTest` when using the scaffold; ArchUnit otherwise).
+- ✅ Run the architecture check in CI so a boundary violation breaks the build.
+- ❌ NO merging code that introduces a forbidden dependency "temporarily".
+
+## 1.10 Design Patterns
+- ✅ Apply GoF patterns (Strategy, Factory, Builder, Adapter, Decorator, Observer) only when they remove real complexity.
+- ✅ Prefer composition over inheritance; use inheritance/polymorphism for genuine "is-a" relations.
+- ✅ Respect SOLID: small interfaces, dependency inversion through gateways.
+- ❌ NO pattern for pattern's sake; NO god classes or "Manager/Helper" dumping grounds.

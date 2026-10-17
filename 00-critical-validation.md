@@ -7,6 +7,11 @@
 - ❌ DO NOT add dependencies without authorization.  **(no agregar dependencias sin autorizacion)**
 - ❌ DO NOT use SNAPSHOT dependencies in production without approval.  **(No usar versiones snapshot o versiones temporales en produccion)**
 
+## 0.1.1 Scaffold and Structure Control
+- ✅ If the project uses the Bancolombia Scaffold (`co.com.bancolombia.cleanArchitecture`), create modules with its tasks (`gm`, `guc`, `gda`, `gep`, `gh`) and ask before adding new driven adapters or entry points.
+- ✅ Run `./gradlew validateStructure` after structural changes.
+- ❌ NO manual edits that break the Dependency Rule (domain depending on infrastructure).
+
 ## 0.2 Context Verification Requirements
 - ✅ Ask clarifying questions when context is missing
 - ✅ Verify project type (MVP, POC, production)
@@ -42,13 +47,13 @@
 
 ## 0.6 Test Execution Mandate
 - ✅ **EXECUTE tests after EVERY code change**
-- ✅ **VERIFY 80% minimum coverage maintained with JaCoCo**
+- ✅ **VERIFY the coverage thresholds of `04-testing-quality.md` 4.7 with JaCoCo (90% line and branch in domain, 80% elsewhere)**
 - ✅ **ENSURE all tests pass before task completion**
 - ✅ **CREATE tests for new/modified code**
 - ✅ **REPORT test results in task summary**
 - ❌ **NO task completion without test validation**
 - ❌ **NO acceptance of failing tests**
-- ❌ **NO coverage below 80% threshold**
+- ❌ **NO coverage below the thresholds**
 
 ## 0.7 Communication Protocol
 - ✅ Communicate ALWAYS in Spanish with the developer
