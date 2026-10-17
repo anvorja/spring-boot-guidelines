@@ -59,10 +59,11 @@
 - ❌ NO mix test types without categorization
 
 ## 4.7 Test Coverage
-- ✅ Minimum 80% coverage with JaCoCo.  
-- ✅ Identify incorrect testing patterns
-- ✅ Aim for high coverage but not obsessive 100%
-- ✅ Aim for 100% on business logic and error paths. 
+- ✅ **Single definition of the thresholds** (other files refer here): **90% line and 90% branch coverage in `domain/model` and `domain/usecase`**, 80% minimum on the rest of the code, measured with JaCoCo.
+- ✅ Enforce the domain threshold in the build, not by convention: `jacocoTestCoverageVerification` with `LINE` and `BRANCH` `COVEREDRATIO` minimum `0.90` on the domain modules, bound to `check`.
+- ✅ Use realistic thresholds from the start; raise them, never lower them to make a build pass.
+- ✅ Aim for 100% on business rules and error paths; cover both branches of every `if`/`switch` and every error code.
+- ✅ Mutation testing (Pitest) is optional and runs only the unit tests (exclude `*Integration*`); document every exclusion.
 - ❌ NO use coverage as only quality metric
 - ❌ NO ignore quality for coverage
 
@@ -125,7 +126,8 @@
 - ✅ Each driven adapter has an integration test against the real technology (PostgreSQL, DynamoDB Local/LocalStack).
 - ✅ Each entry point has a slice test (`@WebFluxTest`/`@WebMvcTest`) verifying status codes, validation and error mapping.
 - ✅ Architecture tests (`ArchitectureTest` in `app-service`, ArchUnit rules, and `validateStructure`) guard layer boundaries.
-- ✅ Use `jacocoMergedReport` when using the scaffold to check the 80% threshold across modules.
+- ✅ Use `jacocoMergedReport` when using the scaffold to review coverage across modules; the 90% domain rule is enforced by `check` (4.7).
+- ✅ Reactive code: see `14-reactive-webflux.md` 14.11 (`StepVerifier`, virtual time, BlockHound, `@MockitoBean`).
 
 ## 4.16 BDD
 - ✅ Use Cucumber (`.feature` files in Gherkin) for acceptance scenarios of key business flows; the scaffold's `generateAcceptanceTest` generates a **Karate** subproject (Gherkin-style BDD) in `./deployment/`.

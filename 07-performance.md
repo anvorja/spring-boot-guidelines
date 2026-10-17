@@ -3,7 +3,7 @@
 ## 7.1 Don't Block Threads You Must Not Block
 - ✅ In WebFlux/Reactor never block the event-loop (netty) threads: no `block()`, `Thread.sleep`, blocking JDBC or blocking file I/O.
 - ✅ If blocking is unavoidable, isolate it with `Schedulers.boundedElastic()` (`subscribeOn`/`publishOn`).
-- ✅ Use `BlockHound` in tests to detect blocking calls in reactive code.
+- ✅ Use `BlockHound` in tests to detect blocking calls in reactive code; allow only known one-off startup calls through a test-only integration (see `14-reactive-webflux.md` 14.11).
 - ✅ Use asynchronous processing with `CompletableFuture`, Project Reactor (`Mono`/`Flux`) or virtual threads (Java 21) for imperative I/O-bound code.
 - ❌ NO CPU-intensive work on request/event-loop threads; offload to a dedicated bounded executor.
 - ❌ NO complex regex executed synchronously on user input.

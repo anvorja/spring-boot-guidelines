@@ -176,9 +176,11 @@ dependenciesOverride {
 ## 10.11 Rules When Working Inside the Generated Project
 - ✅ New business logic → `gm`/`guc`, then implement the generated gateway in a driven adapter.
 - ✅ Use cases depend only on the model and gateways, expose only `final` fields, and are wired as beans from `app-service`.
+- ✅ Use cases are plain classes: **no** `@Service`/`@Component`/`@Bean` in `model` or `usecase`, **no** interface per use case. `UseCasesConfig` registers every class whose name ends in `UseCase`; build constructor dependencies as `final` fields.
+- ✅ Infrastructure helpers (`PasswordEncoder`, `ObjectMapper`, token/JWT providers, clients, `Clock`) are **not** found by that scan: declare them by hand with `@Bean` in a `@Configuration` of the infrastructure or `app-service` module.
 - ✅ Entry points convert transport DTOs to domain objects and delegate; no business decisions there.
 - ✅ Security (JWT filter, `SecurityWebFilterChain`/`SecurityFilterChain`) lives in entry-point or `app-service`, never in the domain.
-- ✅ Tests live in each module; `jacocoMergedReport` checks the global 80% threshold.
+- ✅ Tests live in each module; coverage thresholds are defined in `04-testing-quality.md` 4.7 (90% line/branch in domain, enforced by `check`; `jacocoMergedReport` for the global view).
 - ❌ NO dependency from `domain/*` to any `infrastructure/*` module.
 - ❌ NO technology names or DTO suffixes in domain class/field names.
 - ❌ NO committing generated code without reviewing it.

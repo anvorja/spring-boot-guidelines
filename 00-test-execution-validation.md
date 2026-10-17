@@ -2,7 +2,7 @@
 
 ## 0.0 Mandatory Test Execution Protocol
 - ✅ **ALWAYS execute tests before ANY code change completion**
-- ✅ **VERIFY test coverage meets 80% minimum threshold**
+- ✅ **VERIFY test coverage meets the thresholds in `04-testing-quality.md` 4.7 (90% line and branch in domain modules, 80% elsewhere)**
 - ✅ **ENSURE tests exist for ALL modified code**
 - ✅ **CONFIRM all tests pass before declaring task complete**
 - ✅ **CREATE missing tests if coverage drops below threshold**
@@ -26,23 +26,19 @@
 
 ## 0.3 Post-Change Validation Protocol
 - ✅ **MANDATORY: Run `mvn test` / `./gradlew test` and generate JaCoCo report**
-- ✅ **MANDATORY: Verify coverage meets 80% minimum**
+- ✅ **MANDATORY: Verify coverage meets the thresholds in `04-testing-quality.md` 4.7 (90% line and branch in domain modules, 80% elsewhere)**
 - ✅ **MANDATORY: Confirm all tests pass (0 failures)**
 - ✅ **MANDATORY: Check that new/modified code has tests**
 - ❌ **NEVER complete task with failing tests**
-- ❌ **NEVER accept coverage below 80%**
+- ❌ **NEVER accept coverage below the thresholds**
 
 ## 0.4 Test Coverage Requirements
-- ✅ **Minimum 80% coverage for:**
-  - Lines of code
-  - Functions/methods
-  - Branches/conditions
-  - Statements
+- ✅ **Thresholds (single definition in `04-testing-quality.md` 4.7):** 90% line and branch coverage in `domain/model` and `domain/usecase`; 80% minimum on the rest of the code
 - ✅ **100% coverage required for:**
   - New functions/methods
   - Modified business logic
   - Error handling paths
-- ❌ NO exceptions to minimum coverage rules
+- ❌ NO exceptions to the coverage thresholds
 
 ## 0.5 Test Types Validation
 - ✅ **Unit tests**: For all individual functions/methods
@@ -71,7 +67,7 @@ mvn -DskipTests=false verify
 
 ## 0.8 Task Completion Criteria
 - ✅ **ALL tests pass (exit code 0)**
-- ✅ **Coverage ≥ 80% for all metrics**
+- ✅ **Coverage at or above the thresholds of `04-testing-quality.md` 4.7**
 - ✅ **New/modified code has corresponding tests**
 - ✅ **No test files missing for changed functionality**
 - ✅ **Test execution output confirms success**

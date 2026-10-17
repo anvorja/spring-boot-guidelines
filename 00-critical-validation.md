@@ -47,13 +47,13 @@
 
 ## 0.6 Test Execution Mandate
 - ✅ **EXECUTE tests after EVERY code change**
-- ✅ **VERIFY 80% minimum coverage maintained with JaCoCo**
+- ✅ **VERIFY the coverage thresholds of `04-testing-quality.md` 4.7 with JaCoCo (90% line and branch in domain, 80% elsewhere)**
 - ✅ **ENSURE all tests pass before task completion**
 - ✅ **CREATE tests for new/modified code**
 - ✅ **REPORT test results in task summary**
 - ❌ **NO task completion without test validation**
 - ❌ **NO acceptance of failing tests**
-- ❌ **NO coverage below 80% threshold**
+- ❌ **NO coverage below the thresholds**
 
 ## 0.7 Communication Protocol
 - ✅ Communicate ALWAYS in Spanish with the developer
