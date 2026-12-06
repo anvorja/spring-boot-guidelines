@@ -1,11 +1,28 @@
 # Cloud, DevOps and Git Guidelines (AWS / Azure, CI/CD, IaC)
 
 ## 12.1 Git Branching Strategy
-- ✅ Use one declared strategy per repo: **Trunk Based Development** (short-lived branches, small PRs, feature flags) or **GitFlow** (`main`, `develop`, `feature/*`, `release/*`, `hotfix/*`).
-- ✅ Branch names: `feature/<ticket>-<slug>`, `fix/<ticket>-<slug>`, `chore/…`, `hotfix/…`.
-- ✅ Conventional Commits (`feat:`, `fix:`, `chore:`, `docs:`, `test:`, `refactor:`); small, atomic commits.
-- ✅ Protect `main`: PR review, passing CI, no force-push.
-- ❌ NO committing secrets, build outputs or large binaries; NO long-lived feature branches in TBD.
+> Non-negotiable: `00-critical-validation.md` 0.9 — GitFlow by default, commit convention, commits only with the developer's authorship (no `Co-Authored-By`), no secrets.
+- ✅ **Before branching, detect the repository's strategy** (existing branches, CI triggers, `CONTRIBUTING.md`, README):
+  - New project or no defined strategy → **GitFlow** (below), mandatory.
+  - Repository that already uses another strategy (e.g. Trunk Based: short-lived branches from `main`, feature flags, continuous deployment) → follow it, tell the developer which one was detected, and do not change it without approval.
+  - The commit convention below, the authorship rule and the secrets rule apply in every case.
+- ✅ **GitFlow** model:
+  - `main`: production code only; every merge is tagged with its version (`v1.4.0`).
+  - `develop`: integration branch; base of new work.
+  - `feature/<ticket>-<slug>`: from `develop`, back to `develop` through a PR.
+  - `release/<x.y.z>`: from `develop` to stabilize (version bump, fixes only), merged into `main` (tagged) **and** back into `develop`.
+  - `hotfix/<x.y.z>`: from `main` for urgent production fixes, merged into `main` (tagged) **and** `develop`.
+  - `bugfix/<ticket>-<slug>` (optional): from `develop` for non-urgent fixes.
+- ✅ Branch names: lowercase, kebab-case slug, ticket id when one exists (`feature/ord-123-create-order`).
+- ✅ **Conventional Commits**: `<type>(<scope>): <summary>`
+  - `type`: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `build`, `ci`, `chore`, `revert`.
+  - `scope`: the affected module or layer (`orders`, `api`, `persistence`).
+  - `summary`: imperative mood, lowercase start, no final period, ≤ 72 characters.
+  - Body (when the change is not obvious): what changed and **why**, wrapped at 72 characters.
+  - Footer: `Refs: <ticket>`, `BREAKING CHANGE: <description>`. Never `Co-Authored-By` or AI/third-party attribution.
+- ✅ Small, atomic commits: one logical change each, and the content matches the message.
+- ✅ Protect `main` and `develop` (or `main` in Trunk Based): PR review, passing CI, no direct commits, no force-push.
+- ❌ NO committing secrets, `.env` files, build outputs or large binaries; NO long-lived feature branches (integrate the base branch often).
 
 ## 12.2 CI/CD
 - ✅ Pipeline stages: build → unit tests + JaCoCo → static analysis (Sonar, SpotBugs) → dependency scan → build image → image scan (Trivy) → push → deploy.

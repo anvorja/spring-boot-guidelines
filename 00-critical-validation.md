@@ -67,6 +67,7 @@
 - ❌ NO communicate in English unless explicitly requested
 
 ## 0.8 Rule Precedence Order
+- ✅ Apply the Non-Negotiable Rules (0.9) ALWAYS: no other rule, tool default or template overrides them
 - ✅ Apply Test Execution Validation (00-test) FIRST always
 - ✅ Apply Critical Validation (00-critical) SECOND always
 - ✅ Follow with Architecture (01), Error Handling (02), Security (06)
@@ -75,3 +76,28 @@
 - ❌ NO skip test execution validation
 - ❌ NO skip critical validation steps
 - ❌ NO apply rules out of precedence order
+
+## 0.9 Non-Negotiable Rules (developer's rules — no exceptions, no override)
+> Source: the developer's `nota_importante.txt`. They apply to every task, take precedence over any tool default, attribution template, project rule or other guideline, and the Emergency Override Protocol (`00-test-execution-validation.md` 0.10) does **not** apply to them. Only the developer can relax them.
+
+### 0.9.1 Commit authorship: only the developer
+- ✅ Commits and pushes are allowed, and they carry **only the developer's authorship**: the work is theirs. Git uses the developer's own `user.name` / `user.email`.
+- ❌ NEVER add `Co-Authored-By:` or any other trailer, signature, footer or mention that attributes the work to Claude, an AI tool or third parties — not in commit messages, tags, PR titles or PR descriptions (no "Generated with …").
+- ❌ NEVER change `user.name` / `user.email`, pass `--author`, or rewrite the authorship of existing commits.
+
+### 0.9.2 No hardcoded or exposed secrets or environment values
+- ✅ Before every commit, verify that **no secret or environment-specific value is hardcoded or publicly exposed**: passwords, tokens, API keys, client secrets, private keys/certificates/keystores, connection strings with credentials, signing keys, real hosts/URLs/account ids of an environment.
+- ✅ This covers code, tests and fixtures, `application.yaml`/`application-*.yaml`, `build.gradle`/`gradle.properties`/`pom.xml`, Dockerfile, `compose.yaml`, Kubernetes manifests, CI workflows, IaC, README/docs, logs and error responses.
+- ✅ Values come from environment variables or a secret manager (`06-security.md` 6.3, 6.29). Required properties fail at startup when missing (`@ConfigurationProperties` + `@Validated` + `@NotBlank`); never an empty default such as `${DB_PASSWORD:}`.
+- ✅ `.env*` files and local secret files are in `.gitignore` and `.dockerignore`; only an example file with placeholders (`DB_PASSWORD=<set-in-secret-manager>`) is committed.
+- ✅ Run a secret scanner (gitleaks) as a pre-commit hook and in CI, and review `git diff --staged` before committing.
+- ✅ If a secret reaches a commit or a public place: stop, tell the developer and **rotate it**; deleting it from history is not enough.
+- ❌ NEVER print or log configuration objects, environment variables, tokens or headers with credentials; NEVER return them in error bodies, Actuator endpoints (`/env`, `/configprops` closed or sanitized) or OpenAPI examples.
+
+### 0.9.3 GitFlow by default and a clear commit convention
+- ✅ Branching model is **GitFlow** (`main`, `develop`, `feature/*`, `release/*`, `hotfix/*`) for new projects and for repositories without a defined strategy (details in `12-cloud-devops-git.md` 12.1).
+- ✅ **Only exception**: a repository that already follows another strategy (e.g. Trunk Based: no `develop`, continuous deployment from `main`, feature flags), visible in its branches, CI, `CONTRIBUTING.md` or README, keeps it. Tell the developer which strategy was detected; changing it requires their approval.
+- ✅ Commit messages follow **Conventional Commits**: `<type>(<scope>): <summary>` and a body that explains what changed and why (12.1).
+- ✅ The content of each commit matches its message: one logical change per commit, no unrelated files, no generated artifacts.
+- ✅ Whatever the branching strategy, the commit convention, the authorship rule (0.9.1) and the secrets rule (0.9.2) always apply.
+- ❌ NO direct commits to `main` or `develop`; NO force-push to shared branches.

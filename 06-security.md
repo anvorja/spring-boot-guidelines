@@ -12,6 +12,7 @@
 - ❌ NO allow unlimited requests
 
 ## 6.3 Secret Management
+> Non-negotiable: `00-critical-validation.md` 0.9.2 — never hardcoded or exposed secrets or environment values.
 - ✅ Use environment variables for secrets
 - ✅ Never commit credentials
 - ✅ Use tools like Vault for secret management
