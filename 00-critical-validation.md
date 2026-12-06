@@ -12,7 +12,12 @@
 - ✅ Run `./gradlew validateStructure` after structural changes.
 - ❌ NO manual edits that break the Dependency Rule (domain depending on infrastructure).
 
-## 0.1.2 Spring Boot Version of an Existing Project
+## 0.1.2 Spring Boot Version: New and Existing Projects
+- ✅ **New project**: start on the latest stable Spring Boot 4.x with OSS support that the scaffold supports, on an LTS Java (21 or 25). Do not start on 3.x unless the developer asks for it and says why (e.g. a library that does not support Boot 4 yet).
+- ✅ **Existing project on another version: the developer decides.** Present the options and do not pick one alone:
+  1. Keep the current version and write code for it (default while nobody decides otherwise).
+  2. Upgrade first, as a separate task (rules below), and then do the requested work.
+  3. Do the requested work on the current version and leave the upgrade proposal as a finding.
 - ✅ Read the real versions first (Spring Boot plugin, Java toolchain, scaffold plugin, `gradle.properties`/`pom.xml`) and **write code for that version**. The reference stack (Boot 4.2) is the target for new projects, not an order to change an existing one.
 - ✅ On Spring Boot 3.x, use that line's idioms: Jackson 2 (`com.fasterxml.jackson.databind`), `spring-boot-starter-web`, `@MockitoBean` (3.4+) or `@MockBean`, springdoc 2.x, Testcontainers 1.x artifacts, `HttpStatus.UNPROCESSABLE_ENTITY`. The rules marked "Boot 4" in modules 15 and 16 do not apply.
 - ❌ NO upgrading Spring Boot, Java or the scaffold as a side effect of another task, even when it looks small.
