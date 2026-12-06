@@ -31,8 +31,9 @@
 - ✅ Implement security logging
 - ❌ NO trust client input
 
-## 6.6 Secure HTTP Headers
+## 6.6 Secure HTTP Headers and CORS
 - ✅ Use Spring Security to configure CSP, HSTS, X-Frame-Options.
+- ✅ CORS with an explicit allow-list of origins per environment (from configuration); `allowedOriginPatterns("*")` only for public, credential-less endpoints, never combined with `allowCredentials(true)`.
 - ✅ Remove headers revealing server information
 - ❌ NO use insecure default headers
 
