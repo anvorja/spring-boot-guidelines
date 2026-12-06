@@ -34,7 +34,14 @@ This project organizes Java best practices into specific modules that should be 
 - [14-reactive-webflux.md](./14-reactive-webflux.md) - Reactive pipelines, validation, transactions/outbox, adapters, consumers and reactive testing (WebFlux)
 - [15-openapi-springdoc.md](./15-openapi-springdoc.md) - Programmatic OpenAPI documentation with SpringDoc 2.x for functional endpoints
 
+### Non-Negotiable Rules (always, no exceptions)
+Defined in `00-critical-validation.md` 0.9; they override any other rule, tool default or attribution template:
+1. **Commit authorship**: commits and pushes carry only the developer's authorship. Never `Co-Authored-By`, never attribution to Claude, AI tools or third parties.
+2. **No secrets or environment values hardcoded or publicly exposed**, in code, configuration, tests, CI, manifests, docs or logs.
+3. **GitFlow** (`main`, `develop`, `feature/*`, `release/*`, `hotfix/*`) for new projects and repositories without a strategy; a repository that already uses another one keeps it (the developer is told, and changing it needs approval). **Conventional Commits** with clear names and content always (`12-cloud-devops-git.md` 12.1).
+
 ### Application Guide
+0. **ALWAYS**: Respect the Non-Negotiable Rules (`00-critical-validation.md` 0.9)
 1. **ALWAYS FIRST**: Apply `00-test-execution-validation.md` - Execute tests for every change
 2. **ALWAYS SECOND**: Apply `00-critical-validation.md` - Verify context and get approvals
 3. **For new projects or architecture**: Consult `01-architecture.md` and `10-clean-architecture-scaffold.md` (generate structure with the scaffold, do not hand-craft it)
@@ -51,6 +58,7 @@ This project organizes Java best practices into specific modules that should be 
 14. **For documenting an API**: Apply `15-openapi-springdoc.md`
 
 ### Priority Implementation Order
+0. **NON-NEGOTIABLE RULES**: authorship, secrets, GitFlow by default + commit convention (00-critical 0.9) - always, no override
 1. **TEST EXECUTION VALIDATION**: Always apply (00-test) first - Execute and validate tests
 2. **CRITICAL VALIDATION**: Always apply (00-critical) second - Context verification and approvals
 3. **Critical**: Architecture (01, 10), Error Handling (02), Security (06)
