@@ -10,8 +10,8 @@
 
 ## 4.1 Testing Frameworks
 - ✅ Use JUnit 5 for unit and integration tests.  
-- ✅ Use Mockito for mocks/stubs.  
-- ✅ Use Testcontainers for external dependencies (PostgreSQL, Kafka, RabbitMQ) and LocalStack for AWS (DynamoDB, SQS, S3).
+- ✅ Use Mockito for mocks/stubs; in Spring tests use `@MockitoBean`/`@MockitoSpyBean` (`@MockBean` no longer exists in Spring Boot 4).  
+- ✅ Use Testcontainers 2 for external dependencies (PostgreSQL, Kafka, RabbitMQ, Redis; artifacts `org.testcontainers:testcontainers-<module>`) wired with `@ServiceConnection`, and LocalStack for AWS (DynamoDB, SQS, S3).
 - ✅ Use `StepVerifier` (reactor-test) for `Mono`/`Flux`.
 - ✅ Use AssertJ for fluent assertions.
 - ✅ Domain/use case tests are pure unit tests with mocked gateways — no Spring context.  
@@ -59,7 +59,7 @@
 - ❌ NO mix test types without categorization
 
 ## 4.7 Test Coverage
-- ✅ **Single definition of the thresholds** (other files refer here): **90% line and 90% branch coverage in `domain/model` and `domain/usecase`**, 80% minimum on the rest of the code, measured with JaCoCo.
+- ✅ **Single definition of the thresholds** (other files refer here): **90% line and 90% branch coverage in `domain/model` and `domain/usecase`**, 80% minimum on the rest of the code **measured separately** (a highly covered domain must not hide an adapter below 80%), with JaCoCo; enforce the rest with a JaCoCo rule on the infrastructure modules or the Sonar quality gate on new code.
 - ✅ Enforce the domain threshold in the build, not by convention: `jacocoTestCoverageVerification` with `LINE` and `BRANCH` `COVEREDRATIO` minimum `0.90` on the domain modules, bound to `check`.
 - ✅ Use realistic thresholds from the start; raise them, never lower them to make a build pass.
 - ✅ Aim for 100% on business rules and error paths; cover both branches of every `if`/`switch` and every error code.
@@ -124,7 +124,7 @@
 ## 4.15 Testing in Clean Architecture
 - ✅ Test pyramid: many domain/use case unit tests, fewer adapter integration tests (Testcontainers), few end-to-end.
 - ✅ Each driven adapter has an integration test against the real technology (PostgreSQL, DynamoDB Local/LocalStack).
-- ✅ Each entry point has a slice test (`@WebFluxTest`/`@WebMvcTest`) verifying status codes, validation and error mapping.
+- ✅ Each entry point has a slice test (`@WebMvcTest` with `MockMvcTester`, or `@WebFluxTest`) verifying status codes, validation and error mapping; in Boot 4 the slices live in per-technology test modules (e.g. `spring-boot-webmvc-test`).
 - ✅ Architecture tests (`ArchitectureTest` in `app-service`, ArchUnit rules, and `validateStructure`) guard layer boundaries.
 - ✅ Use `jacocoMergedReport` when using the scaffold to review coverage across modules; the 90% domain rule is enforced by `check` (4.7).
 - ✅ Reactive code: see `14-reactive-webflux.md` 14.11 (`StepVerifier`, virtual time, BlockHound, `@MockitoBean`).

@@ -1,13 +1,13 @@
 # OpenAPI Documentation with SpringDoc (WebFlux functional endpoints)
 
-> Reference stack: `springdoc-openapi-starter-webflux-ui` **2.8.11**, Spring Boot 3.5, Java 21.
+> Reference stack: `springdoc-openapi-starter-webflux-ui` **3.2.1**, Spring Boot 4.2, Java 21/25. For Spring MVC use `springdoc-openapi-starter-webmvc-ui` 3.x (15.9).
 > The API contract is documented **in code, programmatically, outside the business logic**; no OpenAPI annotations on handlers, DTO-less controllers or use cases.
 > Complements `02-error-handling.md` (2.5 Document API errors, 2.13 error contract) and `14-reactive-webflux.md` (14.6 router/handler).
 
 ## 15.1 Dependency (needs approval, see `00-critical-validation.md` 0.1)
-- ✅ Artifact: `org.springdoc:springdoc-openapi-starter-webflux-ui`, exact version managed in the root build (`ext { openApiVersion = '2.8.11' }`), scope `implementation` of the entry-point module only.
-- ✅ The **2.x starter** is the only line that works with Spring Boot 3 (Jakarta). It brings Swagger UI and `springdoc-openapi-starter-webflux-api`.
-- ❌ NO `org.springdoc:springdoc-openapi-webflux-ui` (1.x): it targets Spring Boot 2 / `javax` and fails or is silently ignored on Boot 3.
+- ✅ Artifact: `org.springdoc:springdoc-openapi-starter-webflux-ui`, exact version managed in the root build (`ext { openApiVersion = '3.2.1' }`), scope `implementation` of the entry-point module only.
+- ✅ Lines: **3.x for Spring Boot 4**, 2.x for Spring Boot 3, 1.x for Spring Boot 2. The functional builders (`org.springdoc.core.fn.builders.*`, `SpringdocRouteBuilder`) are the same in 3.x.
+- ❌ NO 2.x on Boot 4 and NO `org.springdoc:springdoc-openapi-webflux-ui` (1.x, `javax`).
 - ❌ NO springdoc in `domain/*` or `app-service`; it belongs to `infrastructure/entry-points/reactive-web`.
 
 ## 15.2 Where Things Live
@@ -168,9 +168,15 @@ client.get().uri("/v3/api-docs").exchange()
 - ✅ Review the Swagger UI after adding an endpoint (`/swagger-ui.html`) and execute at least the happy path and one error from it.
 
 ## 15.8 Checklist
-- [ ] `springdoc-openapi-starter-webflux-ui` 2.x, approved and pinned; no 1.x artifact.
+- [ ] `springdoc-openapi-starter-webflux-ui` (or `-webmvc-ui`) in the line that matches Spring Boot (3.x for Boot 4), approved and pinned.
 - [ ] One `final` `<Resource>OpenApi` class per API, referenced from `RouterRest` with `SpringdocRouteBuilder`.
 - [ ] No OpenAPI annotations on handlers or DTOs.
 - [ ] Every endpoint: `operationId`, `summary`, `description`, `tag`, request body, all responses, security requirement.
 - [ ] Error responses use the project's `ErrorResponse` and cover every status the `ErrorCatalog` can return for that endpoint.
 - [ ] Contract test over `/v3/api-docs` passes; docs exposure decided for production.
+
+## 15.9 Spring MVC Controllers
+- ✅ Artifact `org.springdoc:springdoc-openapi-starter-webmvc-ui` 3.x (Boot 4), in the `api-rest` entry-point module only, approved and pinned like 15.1.
+- ✅ Keep the documentation out of the controller: declare the OpenAPI annotations (`@Tag`, `@Operation`, `@ApiResponse` with the `ErrorResponse` schema, `@SecurityRequirement`) on a separate `*Api` interface in `api/documentation/`, and let the `@RestController` implement it; the controller body stays mapping + use case call.
+- ✅ Error responses documented with the real `ErrorResponse` and the codes of `ErrorCatalog` (2.14); the same contract test of 15.7 applies.
+- ✅ Properties and exposure in production as in 15.6.

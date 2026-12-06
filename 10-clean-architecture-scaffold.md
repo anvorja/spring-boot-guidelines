@@ -187,11 +187,12 @@ dependenciesOverride {
 
 ## 10.12 Typical Flow
 ```bash
-gradle ca --package=com.company.orders --type=reactive --name=orders --java-version=21
+# imperative (default, 16-spring-mvc-virtual-threads.md); use --type=reactive and gep --type=webflux only with a measured reason
+gradle ca --package=com.company.orders --type=imperative --name=orders --java-version=21
 ./gradlew gm --name=Order
 ./gradlew guc --name=CreateOrder
 ./gradlew gda --type=dynamodb
-./gradlew gep --type=webflux --authorization=true --versioning=HEADER
+./gradlew gep --type=restmvc --authorization=true --versioning=PATH
 ./gradlew gpl --type=github
 ./gradlew validateStructure build jacocoMergedReport
 ```
