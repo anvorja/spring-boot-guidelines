@@ -1,7 +1,8 @@
 # Reactive WebFlux Guidelines
 
 > Applies to services built with Spring WebFlux, Project Reactor and R2DBC / async AWS SDK clients (scaffold `--type=reactive`).
-> Reference stack: Java 21, Spring Boot 3.5, Scaffold Clean Architecture. Every rule here is meant to be verifiable by tests or by the build.
+> Reference stack: Java 21/25, Spring Boot 4.2 (`spring-boot-starter-webflux`, Jackson 3), Scaffold Clean Architecture. Every rule here is meant to be verifiable by tests or by the build.
+> Reactive is the exception, not the default: choose it only with a measured reason (`01-architecture.md` 1.7, `16-spring-mvc-virtual-threads.md` 16.1).
 > Complements `01-architecture.md`, `02-error-handling.md`, `07-performance.md`, `10-clean-architecture-scaffold.md` and `13-resilience-events.md`.
 
 ## 14.1 Reactive Types in the Domain

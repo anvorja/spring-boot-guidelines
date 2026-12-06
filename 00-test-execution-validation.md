@@ -56,7 +56,11 @@ mvn -DskipTests=false verify
 
 # Gradle (wrapper)
 ./gradlew clean test jacocoTestReport
+
+# Gradle with the Bancolombia scaffold (tests, ArchUnit, domain coverage gate bound to check, merged report)
+./gradlew build validateStructure jacocoMergedReport
 ```
+- ✅ Use the commands the repository's CI runs when they differ; integration tests that need Docker (Testcontainers) are reported as run or skipped, never silently omitted.
 
 ## 0.7 Failure Response Protocol
 - ✅ **IF tests fail**: Fix code OR fix tests, then re-run

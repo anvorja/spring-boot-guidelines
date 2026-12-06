@@ -12,6 +12,20 @@
 - ✅ Run `./gradlew validateStructure` after structural changes.
 - ❌ NO manual edits that break the Dependency Rule (domain depending on infrastructure).
 
+## 0.1.2 Spring Boot Version: New and Existing Projects
+- ✅ **New project**: start on the latest stable Spring Boot 4.x with OSS support that the scaffold supports, on an LTS Java (21 or 25). Do not start on 3.x unless the developer asks for it and says why (e.g. a library that does not support Boot 4 yet).
+- ✅ **Existing project on another version: the developer decides.** Present the options and do not pick one alone:
+  1. Keep the current version and write code for it (default while nobody decides otherwise).
+  2. Upgrade first, as a separate task (rules below), and then do the requested work.
+  3. Do the requested work on the current version and leave the upgrade proposal as a finding.
+- ✅ Read the real versions first (Spring Boot plugin, Java toolchain, scaffold plugin, `gradle.properties`/`pom.xml`) and **write code for that version**. The reference stack (Boot 4.2) is the target for new projects, not an order to change an existing one.
+- ✅ On Spring Boot 3.x, use that line's idioms: Jackson 2 (`com.fasterxml.jackson.databind`), `spring-boot-starter-web`, `@MockitoBean` (3.4+) or `@MockBean`, springdoc 2.x, Testcontainers 1.x artifacts, `HttpStatus.UNPROCESSABLE_ENTITY`. The rules marked "Boot 4" in modules 15 and 16 do not apply.
+- ❌ NO upgrading Spring Boot, Java or the scaffold as a side effect of another task, even when it looks small.
+- ✅ An upgrade is its own decision: propose it with the current support status (https://spring.io/projects/spring-boot#support), open CVEs, the expected breakage (Jackson 3 packages, modular starters, Spring Security 7, Hibernate 7, Testcontainers 2, removed deprecations) and an estimate; the user approves it; it runs in its own `feature/*` branch with the full test suite (and the resilience battery, if any) green.
+- ✅ Upgrade path: latest patch of the current minor → latest 3.5.x with every deprecation warning fixed → 4.x following the official migration guide; one step per PR.
+- ⚠️ Upgrading Spring Boot is a migration, not a rewrite. Changing the programming model (WebFlux ↔ MVC) **is** a rewrite and a separate decision that needs a measured reason (`16-spring-mvc-virtual-threads.md` 16.1); a working WebFlux service stays WebFlux.
+- ✅ A version without OSS support, or a dependency with a known CVE, is reported to the user as a finding with the upgrade proposal; it is not changed silently.
+
 ## 0.2 Context Verification Requirements
 - ✅ Ask clarifying questions when context is missing
 - ✅ Verify project type (MVP, POC, production)
@@ -68,8 +82,8 @@
 
 ## 0.8 Rule Precedence Order
 - ✅ Apply the Non-Negotiable Rules (0.9) ALWAYS: no other rule, tool default or template overrides them
-- ✅ Apply Test Execution Validation (00-test) FIRST always
-- ✅ Apply Critical Validation (00-critical) SECOND always
+- ✅ Apply Critical Validation (00-critical) FIRST: inspect the repository (build files, scaffold version, CI, scope of the change) so you know which commands, Java version and services apply
+- ✅ Apply Test Execution Validation (00-test) SECOND: baseline before the change and full validation after it
 - ✅ Follow with Architecture (01), Error Handling (02), Security (06)
 - ✅ Then Code Style (03), Testing (04), Production (05)
 - ✅ Finally Docker (08), Performance (07)

@@ -40,17 +40,17 @@
 ## 1.6 Environment-Aware, Secure Configuration
 - ✅ Allow reading from files AND environment variables (`application.yaml` + `${ENV_VAR}`).
 - ✅ Keep secrets outside committed code (AWS Secrets Manager / Azure Key Vault / Vault).
-- ✅ Use typed configuration (`@ConfigurationProperties`) with validation and defaults for each key.
+- ✅ Use typed configuration (`@ConfigurationProperties` records) with validation; required keys (secrets, URLs, topic names, group ids) have **no default** so a missing value stops the app at startup; only harmless tuning values get defaults.
 - ❌ NO hardcoded configuration in code.
 
 ## 1.7 Framework Selection
-- ✅ Spring Boot (imperative with Spring MVC, or reactive with **Spring WebFlux**) as default.
-- ✅ Choose imperative vs reactive deliberately: reactive only if the whole call chain is non-blocking (R2DBC, WebClient, DynamoDB async client).
+- ✅ Spring Boot 4 as default: **imperative Spring MVC with virtual threads** for new services (`16-spring-mvc-virtual-threads.md`); reactive **Spring WebFlux** (`14-reactive-webflux.md`) only with a measured reason.
+- ✅ Choose imperative vs reactive deliberately: reactive only if the whole call chain is non-blocking (R2DBC, WebClient, DynamoDB async client) and the gain was measured; with virtual threads, MVC matched WebFlux throughput in a measured purchase flow with simpler code.
 - ✅ Quarkus for strict startup/RAM constraints; AWS SAM / Serverless for serverless workloads.
 - ❌ NO choosing a framework based on partial information.
 
 ## 1.8 Java Versions
-- ✅ Prefer JDK LTS (17 or 21 depending on context).
+- ✅ Prefer JDK LTS: 21 or 25 (Spring Boot 4 requires 17+; 21+ for virtual threads, 24+ removes `synchronized` pinning).
 - ✅ Document version and use toolchains in CI.
 
 ## 1.9 Architecture Verification

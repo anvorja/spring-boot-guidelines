@@ -1,7 +1,7 @@
 # Error Handling Guidelines
 
 > Production-grade error handling for Java services (Clean Architecture, Spring Boot, WebFlux or MVC).
-> Section 2.13 is the reference implementation (WebFlux, production); sections 2.1–2.12 are the rules behind it.
+> Section 2.13 is the reference implementation for WebFlux and 2.14 for Spring MVC (both production); sections 2.1–2.12 are the rules behind them. 2.14 was compiled against Spring Boot 4.2 / Spring Framework 7.1 / Jackson 3.
 > See `14-reactive-webflux.md` for reactive pipelines and `15-openapi-springdoc.md` for documenting the error contract.
 
 ## 2.1 Async Error Handling
@@ -75,6 +75,7 @@
 - ❌ NO `httpStatus` field on domain exceptions.
 
 ## 2.13 Reference Implementation (WebFlux, production)
+> On Spring Boot 4 the Jackson types come from Jackson 3: `tools.jackson.databind.*` (`ObjectMapper`/`JsonMapper`, `PropertyNamingStrategies`, `@JsonNaming` in `tools.jackson.databind.annotation`); `@JsonInclude` stays in `com.fasterxml.jackson.annotation`.
 
 **Domain — base and cases**
 ```java
@@ -220,3 +221,180 @@ private <T> Mono<T> withResilience(Mono<T> call) {
 - ✅ The error body is identical for domain, validation, authentication, authorization and unexpected errors, and it is what OpenAPI documents (`15-openapi-springdoc.md`).
 - ❌ NO `e.getMessage()` of an unmapped exception, SQL, stack traces or class names in a response.
 - ❌ NO handler-level `onErrorResume` building responses; NO `@ExceptionHandler` mixed with a functional global handler.
+
+## 2.14 Reference Implementation (Spring MVC, production)
+> Same contract as 2.13 (domain exceptions with `CODE`, `ErrorCatalog`, one `ErrorResponse` body), for `@RestController` services (`16-spring-mvc-virtual-threads.md`). Domain classes live in `domain/model`; the rest in the `api-rest` entry point.
+
+**Entry point — catalog** (`HttpStatus.UNPROCESSABLE_CONTENT` replaces the deprecated `UNPROCESSABLE_ENTITY` in Spring Framework 7)
+```java
+import java.util.Map;
+import org.springframework.http.HttpStatus;
+
+public final class ErrorCatalog {
+    public static final String VALIDATION_FAILED = "VALIDATION_FAILED";
+    public static final String BAD_REQUEST = "INVALID_REQUEST";
+    public static final String UNAUTHENTICATED = "UNAUTHENTICATED";
+    public static final String ACCESS_DENIED = "ACCESS_DENIED";
+    public static final String INTERNAL_ERROR = "INTERNAL_ERROR";
+    public static final String INTERNAL_ERROR_MESSAGE = "An internal error occurred. Please try again later.";
+
+    private static final Map<String, HttpStatus> DOMAIN_STATUS = Map.of(
+            SeatTakenException.CODE, HttpStatus.CONFLICT);
+
+    private ErrorCatalog() {
+    }
+
+    public static HttpStatus statusOf(String domainCode) {
+        return DOMAIN_STATUS.getOrDefault(domainCode, HttpStatus.UNPROCESSABLE_CONTENT);
+    }
+}
+```
+
+**Entry point — error body** (Jackson 3 still uses the `com.fasterxml.jackson.annotation` annotations; naming comes from `spring.jackson.property-naming-strategy` or `@JsonNaming`)
+```java
+import com.fasterxml.jackson.annotation.JsonInclude;
+import java.time.Instant;
+import java.util.Map;
+
+@JsonInclude(JsonInclude.Include.NON_NULL)
+public record ErrorResponse(String code, String message, int status, Instant timestamp, String path,
+                            Map<String, String> details) {
+
+    static ErrorResponse of(org.springframework.http.HttpStatusCode status, String code, String message, String path,
+                            Map<String, String> details) {
+        return new ErrorResponse(code, message, status.value(), Instant.now(), path, details);
+    }
+}
+```
+
+**Entry point — global handler**
+```java
+import jakarta.servlet.http.HttpServletRequest;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.ErrorResponseException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.ServletRequestBindingException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+
+@RestControllerAdvice
+public class GlobalErrorHandler {
+    private static final Logger log = LoggerFactory.getLogger(GlobalErrorHandler.class);
+
+    @ExceptionHandler
+    ResponseEntity<ErrorResponse> onDomainError(DomainException error, HttpServletRequest request) {
+        return respond(ErrorCatalog.statusOf(error.getCode()), error.getCode(), error.getMessage(), request, null);
+    }
+
+    @ExceptionHandler
+    ResponseEntity<ErrorResponse> onInvalidBody(MethodArgumentNotValidException error, HttpServletRequest request) {
+        final Map<String, String> details = new LinkedHashMap<>();
+        error.getBindingResult().getFieldErrors()
+                .forEach(field -> details.putIfAbsent(field.getField(), field.getDefaultMessage()));
+        return respond(HttpStatus.BAD_REQUEST, ErrorCatalog.VALIDATION_FAILED, "The request has invalid fields", request, details);
+    }
+
+    @ExceptionHandler
+    ResponseEntity<ErrorResponse> onInvalidParameters(HandlerMethodValidationException error, HttpServletRequest request) {
+        final Map<String, String> details = new LinkedHashMap<>();
+        error.getParameterValidationResults().forEach(result -> result.getResolvableErrors()
+                .forEach(e -> details.putIfAbsent(result.getMethodParameter().getParameterName(), e.getDefaultMessage())));
+        return respond(HttpStatus.BAD_REQUEST, ErrorCatalog.VALIDATION_FAILED, "The request has invalid fields", request, details);
+    }
+
+    @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class,
+        ServletRequestBindingException.class})
+    ResponseEntity<ErrorResponse> onUnreadable(HttpServletRequest request) {
+        return respond(HttpStatus.BAD_REQUEST, ErrorCatalog.BAD_REQUEST, "The request is not valid or not supported", request, null);
+    }
+
+    @ExceptionHandler
+    ResponseEntity<ErrorResponse> onHttpError(ErrorResponseException error, HttpServletRequest request) {
+        final HttpStatusCode status = error.getStatusCode();
+        if (status.is5xxServerError()) {
+            return onUnexpected(error, request);
+        }
+        return respond(status, ErrorCatalog.BAD_REQUEST, "The request is not valid or not supported", request, null);
+    }
+
+    @ExceptionHandler
+    ResponseEntity<ErrorResponse> onUnexpected(Exception error, HttpServletRequest request) {
+        log.error("Internal error at {}", request.getRequestURI(), error);
+        return respond(HttpStatus.INTERNAL_SERVER_ERROR, ErrorCatalog.INTERNAL_ERROR, ErrorCatalog.INTERNAL_ERROR_MESSAGE,
+                request, null);
+    }
+
+    private static ResponseEntity<ErrorResponse> respond(HttpStatusCode status, String code, String message,
+                                                         HttpServletRequest request, Map<String, String> details) {
+        if (!status.is5xxServerError()) {
+            log.warn("Request rejected at {}: {} ({})", request.getRequestURI(), code, status.value());
+        }
+        return ResponseEntity.status(status).body(ErrorResponse.of(status, code, message, request.getRequestURI(), details));
+    }
+}
+```
+
+**Entry point — 401 and 403 with the same body (servlet Spring Security, Jackson 3 `JsonMapper`)**
+```java
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.security.web.access.AccessDeniedHandler;
+import tools.jackson.databind.json.JsonMapper;
+
+/** 401 and 403 with the same body as every other error. Register in exceptionHandling and oauth2ResourceServer. */
+public class SecurityErrorHandlers implements AuthenticationEntryPoint, AccessDeniedHandler {
+    private final JsonMapper json;
+
+    public SecurityErrorHandlers(JsonMapper json) {
+        this.json = json;
+    }
+
+    @Override  // 401: the reason (missing, expired, tampered token) is never revealed
+    public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException failure)
+            throws IOException {
+        response.setHeader("WWW-Authenticate", "Bearer");
+        write(response, ErrorResponse.of(HttpStatus.UNAUTHORIZED, ErrorCatalog.UNAUTHENTICATED,
+                "Sign in with a valid token", request.getRequestURI(), null));
+    }
+
+    @Override  // 403
+    public void handle(HttpServletRequest request, HttpServletResponse response, AccessDeniedException denied)
+            throws IOException {
+        write(response, ErrorResponse.of(HttpStatus.FORBIDDEN, ErrorCatalog.ACCESS_DENIED,
+                "You are not allowed to perform this operation", request.getRequestURI(), null));
+    }
+
+    private void write(HttpServletResponse response, ErrorResponse body) throws IOException {
+        response.setStatus(body.status());
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        json.writeValue(response.getOutputStream(), body);
+    }
+}
+```
+Register it in the `SecurityFilterChain` for both `exceptionHandling(...)` and `oauth2ResourceServer(...)`:
+```java
+http.exceptionHandling(handling -> handling.authenticationEntryPoint(errors).accessDeniedHandler(errors))
+    .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults())
+            .authenticationEntryPoint(errors).accessDeniedHandler(errors));
+```
+
+**Rules specific to MVC**
+- ✅ `@Valid` request records → `MethodArgumentNotValidException`; `@Validated` parameters (path, query) → `HandlerMethodValidationException` (Spring 6.1+): both become `400 VALIDATION_FAILED` with field details, never the rejected value.
+- ✅ Spring's own `ErrorResponseException` subtypes (`NoResourceFoundException`, `HttpRequestMethodNotSupportedException`, …) keep their status with the common body.
+- ✅ When the service already has a published error contract (field names such as `detail`, status codes the clients rely on), **keep it**: the rules above apply to how it is produced (one handler, stable codes, no internals), and changing the shape is a separate, approved contract change.
+- ❌ NO `ProblemDetail`/`spring.mvc.problemdetails.enabled` mixed with this body: choose one contract per service.
