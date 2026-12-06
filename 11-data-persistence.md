@@ -7,11 +7,13 @@
 - ❌ NO sharing a database between services.
 
 ## 11.2 PostgreSQL
-- ✅ JPA/Hibernate for imperative apps (`jpa` adapter); R2DBC for reactive apps (`r2dbc` adapter). Don't mix blocking JPA in WebFlux.
+- ✅ JPA/Hibernate (`jpa` adapter) or `JdbcClient` with explicit SQL for imperative apps; R2DBC for reactive apps (`r2dbc` adapter). Don't mix blocking JPA/JDBC in WebFlux.
+- ✅ Timestamps as `timestamptz` mapped to `Instant`/`OffsetDateTime`; never `LocalDateTime` for instants.
 - ✅ Declare transactions at the application/use-case boundary or adapter (`@Transactional`); keep them short, with explicit isolation and `readOnly = true` for queries.
 - ✅ Lazy fetching by default; avoid N+1 (`JOIN FETCH`, `@EntityGraph`); use projections/DTOs for read models.
-- ✅ Create indexes from query patterns; use optimistic locking (`@Version`) for concurrent updates.
-- ✅ Tune HikariCP (`maximumPoolSize`, timeouts) and use credentials from a secret manager.
+- ✅ Create indexes from query patterns; use optimistic locking (`@Version`) for concurrent updates, or `SELECT … FOR UPDATE` and decide with the row read after the lock when two actors can move the same entity (`13-resilience-events.md` 13.6).
+- ✅ A unique index is the last defense of what must not be duplicated; translate `DuplicateKeyException` into a domain conflict in the adapter.
+- ✅ Tune HikariCP (`maximumPoolSize`, `connectionTimeout`) and the driver (`connectTimeout`, `socketTimeout`), size the pool for replicas × pool ≤ database limit (with virtual threads the pool is the concurrency limit), and use credentials from a secret manager.
 - ❌ NO `FetchType.EAGER` on collections; NO entity exposure outside the adapter; NO long transactions around remote calls.
 
 ## 11.3 DynamoDB
@@ -28,6 +30,6 @@
 - ✅ Cache only data that tolerates staleness; define key naming and eviction strategy.
 
 ## 11.5 Consistency Across Stores
-- ✅ Use the Outbox pattern or transactional events to publish events reliably alongside DB writes.
+- ✅ Use the transactional outbox to publish events reliably alongside DB writes (rules: `microservices-resilience/02-events-outbox-consumers.md`; Spring implementation: `13-resilience-events.md` 13.2).
 - ✅ Make operations idempotent (idempotency keys) when retries are possible.
 - ❌ NO distributed (2PC) transactions; prefer sagas with compensations.
